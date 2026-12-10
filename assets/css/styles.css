@@ -139,15 +139,9 @@ ul:last-child {
 }
 
 .brand-symbol {
-  display: grid;
-  width: 32px;
+  width: 36px;
   height: 32px;
-  place-items: center;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  font-family: var(--serif);
-  font-size: 20px;
-  font-style: italic;
+  flex: none;
 }
 
 .brand-name {
