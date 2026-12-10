@@ -971,6 +971,10 @@ async function renderHoldingDetail(holdings) {
   fillFields('data-holding-exchange', holding.exchange);
   fillFields('data-holding-status', isRealized ? holding.statusLabel || '获利了结' : '当前持仓');
   fillFields('data-holding-quote-label', isRealized ? '最后记录' : '最新收盘');
+  if (holding.assetClass === 'crypto') {
+    fillFields('data-holding-quote-label', 'UTC 日线收盘');
+    fillFields('data-volume-unit', ` ${holding.symbol}`);
+  }
   fillFields('data-holding-close', formatHoldingPrice(snapshot.latest.close));
   fillFields('data-holding-change', changeText);
   fillFields('data-holding-date', formatHoldingDate(snapshot.latest.time));

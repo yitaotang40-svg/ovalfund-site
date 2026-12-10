@@ -11,6 +11,19 @@
       "accent": "#c2494d",
       "data": "data/holdings/tsm.json",
       "sourceUrl": "https://www.nasdaq.com/market-activity/stocks/tsm/historical"
+    },
+    {
+      "symbol": "BTC",
+      "name": "比特币",
+      "shortName": "比特币",
+      "category": "BTC/USD 现货",
+      "exchange": "Coinbase",
+      "assetClass": "crypto",
+      "currency": "USD",
+      "accent": "#c77413",
+      "data": "data/holdings/btc.json",
+      "source": "Coinbase Exchange",
+      "sourceUrl": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400"
     }
   ],
   "realizedHoldings": [

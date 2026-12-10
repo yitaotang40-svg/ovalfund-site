@@ -19,7 +19,7 @@ function parseNasdaqDate(value) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-async function fetchBars(holding, fromDate, toDate) {
+async function fetchNasdaqBars(holding, fromDate, toDate) {
   const params = new URLSearchParams({
     assetclass: holding.assetClass,
     fromdate: fromDate,
@@ -67,6 +67,39 @@ async function fetchBars(holding, fromDate, toDate) {
     .sort((left, right) => left.time.localeCompare(right.time));
 }
 
+async function fetchCoinbaseBars(holding, fromDate, toDate) {
+  const pair = `${holding.symbol}-${holding.currency}`;
+  const day = 86400;
+  const start = Date.parse(fromDate) / 1000;
+  const end = Date.parse(toDate) / 1000; // Today's UTC candle is still open.
+  const bars = [];
+  // Coinbase caps each request at 300 candles and can return rows before the start.
+  for (let first = start; first < end; first += 299 * day) {
+    const next = Math.min(first + 299 * day, end);
+    const params = new URLSearchParams({
+      granularity: String(day),
+      start: new Date(first * 1000).toISOString(),
+      end: new Date(next * 1000).toISOString()
+    });
+    const response = await fetch(`https://api.exchange.coinbase.com/products/${pair}/candles?${params}`);
+    if (!response.ok) throw new Error(`${pair}: Coinbase returned HTTP ${response.status}`);
+    for (const [time, low, high, open, close, volume] of await response.json()) {
+      if (time < first || time >= next) continue;
+      if (![time, low, high, open, close, volume].every(Number.isFinite) ||
+          low <= 0 || low > Math.min(open, close) || high < Math.max(open, close) || volume < 0) {
+        throw new Error(`${pair}: invalid candle at ${time}`);
+      }
+      bars.push({ time: formatDate(new Date(time * 1000)), open, high, low, close, volume });
+    }
+  }
+  bars.sort((left, right) => left.time.localeCompare(right.time));
+  if (bars.length !== (end - start) / day ||
+      bars.some((bar, i) => bar.time !== formatDate(new Date((start + i * day) * 1000)))) {
+    throw new Error(`${pair}: incomplete daily candle history`);
+  }
+  return bars;
+}
+
 const config = JSON.parse(await readFile(configPath, 'utf8'));
 const toDate = new Date();
 const fromDate = new Date(toDate);
@@ -75,16 +108,20 @@ fromDate.setUTCDate(fromDate.getUTCDate() - 7);
 
 await mkdir(outputDirectory, { recursive: true });
 
-for (const holding of config.holdings) {
+const datasets = await Promise.all(config.holdings.map(async (holding) => {
+  const fetchBars = holding.assetClass === 'crypto' ? fetchCoinbaseBars : fetchNasdaqBars;
   const bars = await fetchBars(holding, formatDate(fromDate), formatDate(toDate));
-  const output = {
+  return {
     symbol: holding.symbol,
-    source: 'Nasdaq',
+    source: holding.source || 'Nasdaq',
     sourceUrl: holding.sourceUrl,
     updatedAt: bars.at(-1).time,
     bars
   };
-  const outputPath = path.join(outputDirectory, `${holding.symbol.toLowerCase()}.json`);
+}));
+
+for (const output of datasets) {
+  const outputPath = path.join(outputDirectory, `${output.symbol.toLowerCase()}.json`);
   await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`);
-  console.log(`${holding.symbol}: ${bars.length} bars through ${output.updatedAt}`);
+  console.log(`${output.symbol}: ${output.bars.length} bars through ${output.updatedAt}`);
 }
