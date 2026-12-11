@@ -8,7 +8,7 @@
     name="description"
     content="Oval Fund 以期权结构、波动率与跨资产对冲构建危机优先的绝对收益组合。查看最新单位净值、业绩路径、投资框架与团队信息。"
   />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Oval Fund" />
   <meta property="og:title" content="Oval Fund | 为市场失序而设计" />
@@ -23,7 +23,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://yitaotang40-svg.github.io/ovalfund-site/assets/img/og.png" />
   <link rel="canonical" href="https://yitaotang40-svg.github.io/ovalfund-site/" />
-  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="preload" href="assets/vendor/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/styles.css?v=orbit" />
+  <script src="assets/js/sky.js" defer></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -54,56 +56,42 @@
 
   <main id="main-content">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-copy" data-reveal>
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Crisis-aware absolute return</p>
-        <h1 id="hero-title">
-          <span>Oval Fund</span>
-          为市场失序而设计。
-        </h1>
-        <p class="hero-lede">
-          以期权结构、波动率与跨资产对冲构建绝对收益组合。我们从最大亏损和流动性约束出发，
-          在控制左侧风险的同时保留右侧赔率。
-        </p>
+      <canvas id="starfield" aria-hidden="true"></canvas>
+      <h1 id="hero-title">Oval Fund</h1>
+      <div class="hero-copy">
+        <p class="hero-lede">为市场失序而设计。</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#performance">查看业绩 <span aria-hidden="true">↓</span></a>
+          <a class="button button-primary" href="#nav-history">查看业绩 <span aria-hidden="true">↓</span></a>
           <a class="button button-quiet" href="mailto:yitao.tang@columbia.edu?subject=Oval%20Fund%20Inquiry">联系团队 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
+      <button class="motion-toggle" type="button" aria-label="暂停光环动画" hidden>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path class="pause" d="M4 3h3v10H4zm5 0h3v10H9z"/>
+          <path class="play" d="M4 2l10 6-10 6z"/>
+        </svg>
+      </button>
+    </section>
 
+    <section id="nav-history" aria-label="单位净值及业绩摘要">
       <div class="container hero-data" data-reveal>
         <div class="hero-chart-header">
           <div>
-            <span class="data-label">Oval Fund NAV</span>
+            <span class="data-label">单位净值 / NAV</span>
             <strong data-perf-nav>—</strong>
           </div>
           <div class="hero-chart-meta">
             <span>成立以来 <strong data-perf-since>—</strong></span>
+            <span>最大回撤 <strong data-perf-mdd>—</strong></span>
             <span>更新于 <strong data-perf-date>—</strong></span>
           </div>
         </div>
         <div class="hero-chart-box">
           <canvas id="homeNavChart" role="img" aria-label="Oval Fund 单位净值曲线"></canvas>
         </div>
-      </div>
-    </section>
-
-    <section class="live-strip" aria-label="最新业绩摘要">
-      <div class="container live-grid">
-        <div class="live-item">
-          <span>单位净值</span>
-          <strong data-perf-nav>—</strong>
-        </div>
-        <div class="live-item">
-          <span>成立以来</span>
-          <strong data-perf-since>—</strong>
-        </div>
-        <div class="live-item">
-          <span>最大回撤</span>
-          <strong data-perf-mdd>—</strong>
-        </div>
-        <div class="live-item">
-          <span>最新日期</span>
-          <strong data-perf-date>—</strong>
+        <div class="panel-footer">
+          <a class="text-link" href="#performance">对比市场基准 <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="performance.html">完整业绩 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
@@ -112,11 +100,10 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">01 / Investment approach</p>
-          <h2>不依赖单一市场方向的组合框架。</h2>
+          <h2>投资方法</h2>
         </div>
         <p>
-          Oval Fund 将收益来源拆解为可选性、波动率结构和跨资产关系，并在建仓前明确最大亏损、
-          保证金占用与退出路径。
+          Oval Fund 以期权结构、波动率与跨资产对冲构建绝对收益组合。建仓前，我们先明确最大亏损、保证金占用与退出路径。
         </p>
       </div>
 
@@ -152,7 +139,7 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">02 / Track record</p>
-          <h2>净值、基准与回撤放在同一张图里。</h2>
+          <h2>业绩与基准</h2>
         </div>
         <p>
           公开业绩以起始日为基准，比较 Oval Fund、S&amp;P 500 与 GLD 的累计收益路径。
@@ -197,7 +184,7 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">03 / Major holdings</p>
-          <h2>当前主要持仓，逐一查看价格结构。</h2>
+          <h2>主要持仓</h2>
         </div>
         <p>以下为当前披露的主要标的，不展示具体仓位比例。持仓可能随组合判断与风险约束发生变化。</p>
       </div>
@@ -211,7 +198,7 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">04 / Realized positions</p>
-          <h2>获利了结标的，保留完整价格记录。</h2>
+          <h2>已获利了结</h2>
         </div>
         <p>以下标的已退出当前主要持仓。网站保留最后记录与历史 K 线，便于回看价格路径。</p>
       </div>
@@ -225,7 +212,7 @@
       <div class="container risk-layout">
         <div class="risk-intro" data-reveal>
           <p class="eyebrow">05 / Risk discipline</p>
-          <h2>风险不是结果，是建仓条件。</h2>
+          <h2>风险管理</h2>
           <p>
             组合可能出现显著波动并损失本金。风险管理的目标不是消除亏损，而是在不利路径中保留组合的选择权。
           </p>
@@ -261,7 +248,7 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">06 / Fund terms</p>
-          <h2>合作框架，先把关键数字讲清楚。</h2>
+          <h2>基金条款</h2>
         </div>
         <p>以下为核心条款摘要，具体权利、限制与适格性要求以最终签署文件为准。</p>
       </div>
@@ -304,7 +291,7 @@
       <div class="container section-heading" data-reveal>
         <div>
           <p class="eyebrow">07 / Team</p>
-          <h2>投资研究与风险运营并行。</h2>
+          <h2>基金团队</h2>
         </div>
         <p>团队以工程化研究、结构化执行和流程纪律共同支撑组合管理。</p>
       </div>
@@ -354,7 +341,7 @@
       <div class="container contact-layout" data-reveal>
         <div>
           <p class="eyebrow">New York / Direct contact</p>
-          <h2>开始一次直接、具体的讨论。</h2>
+          <h2>联系团队</h2>
         </div>
         <div class="contact-actions">
           <a href="mailto:yitao.tang@columbia.edu?subject=Oval%20Fund%20Inquiry">
@@ -378,6 +365,6 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/site.js?v=orbit" defer></script>
 </body>
 </html>

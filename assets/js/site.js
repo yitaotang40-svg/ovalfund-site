@@ -1,14 +1,14 @@
 const DAY_MS = 86_400_000;
 
+const theme = getComputedStyle(document.documentElement);
 const COLORS = {
-  ink: '#13161c',
-  muted: '#707783',
-  line: 'rgba(19, 22, 28, 0.10)',
-  green: '#2457d6',
-  greenFill: 'rgba(36, 87, 214, 0.10)',
-  blue: '#2d7d87',
-  gold: '#b37b27',
-  red: '#c2494d'
+  surface: theme.getPropertyValue('--surface').trim(),
+  muted: theme.getPropertyValue('--muted').trim(),
+  line: 'rgba(172, 204, 237, 0.13)',
+  fund: theme.getPropertyValue('--accent').trim(),
+  blue: theme.getPropertyValue('--blue').trim(),
+  gold: theme.getPropertyValue('--gold').trim(),
+  red: theme.getPropertyValue('--red').trim()
 };
 
 const chartRegistry = new Map();
@@ -123,6 +123,7 @@ function setupReveal() {
     { rootMargin: '0px 0px -48px 0px', threshold: 0.08 }
   );
 
+  document.body.classList.add('reveal-ready');
   elements.forEach((element) => observer.observe(element));
 }
 
@@ -346,7 +347,8 @@ function configureCharts() {
 
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.color = COLORS.muted;
-  Chart.defaults.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 450 };
+  // Preserve Chart.js easing and per-property interpolators.
+  Chart.defaults.animation.duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450;
   Chart.defaults.responsive = true;
   Chart.defaults.maintainAspectRatio = false;
   return true;
@@ -400,18 +402,23 @@ function renderHomeNavChart(points) {
   replaceChart('home-nav', canvas, {
     type: 'line',
     data: {
-      labels: points.map((point) => formatDateShort(point.date)),
+      labels: points.map((point) => formatDate(point.date)),
       datasets: [
         {
           label: 'Oval Fund NAV',
           data: points.map((point) => point.fund),
-          borderColor: COLORS.green,
-          backgroundColor: COLORS.greenFill,
+          borderColor: COLORS.fund,
+          backgroundColor({ chart }) {
+            const fill = chart.ctx.createLinearGradient(0, 0, 0, chart.height);
+            fill.addColorStop(0, 'rgba(83, 174, 255, 0.32)');
+            fill.addColorStop(1, 'rgba(24, 111, 218, 0)');
+            return fill;
+          },
           fill: true,
           borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 4,
-          pointHoverBackgroundColor: COLORS.green,
+          pointHoverBackgroundColor: COLORS.fund,
           tension: 0.2
         }
       ]
@@ -430,15 +437,11 @@ function renderHomeNavChart(points) {
         }
       },
       scales: {
-        x: {
-          border: { display: false },
-          grid: { display: false },
-          ticks: { display: false }
-        },
+        x: { display: false },
         y: {
           border: { display: false },
           grid: { color: COLORS.line, drawTicks: false },
-          ticks: { display: false }
+          ticks: { maxTicksLimit: 5, padding: 8, callback: (value) => `$${value}` }
         }
       }
     }
@@ -450,7 +453,7 @@ function returnDatasets(points) {
     {
       label: 'Oval Fund',
       data: relativeSeries(points, 'fund').map((value) => value * 100),
-      borderColor: COLORS.green,
+      borderColor: COLORS.fund,
       backgroundColor: 'transparent',
       borderWidth: 2.4,
       pointRadius: 0,
@@ -505,9 +508,13 @@ function returnChartConfig(points, showLegend) {
         },
         tooltip: {
           callbacks: {
+            title(items) {
+              return formatDate(points[items[0].dataIndex].date);
+            },
             label(context) {
               const sign = context.parsed.y > 0 ? '+' : '';
-              return `${context.dataset.label} ${sign}${context.parsed.y.toFixed(2)}%`;
+              const price = context.datasetIndex === 0 ? ` · ${formatNav(points[context.dataIndex].fund)}` : '';
+              return `${context.dataset.label} ${sign}${context.parsed.y.toFixed(2)}%${price}`;
             }
           }
         }
@@ -657,7 +664,7 @@ function createHoldingCard(holding, dataset, options = {}) {
   const card = document.createElement('a');
   card.className = `holding-card${isRealized ? ' holding-card-realized' : ''}`;
   card.href = `holding.html?symbol=${encodeURIComponent(holding.symbol)}`;
-  card.style.setProperty('--holding-accent', holding.accent || COLORS.green);
+  card.style.setProperty('--holding-accent', holding.accent || COLORS.fund);
   card.setAttribute('aria-label', `${holding.name} (${holding.symbol}) ${isRealized ? '历史' : '日线'} K 线`);
 
   const top = document.createElement('div');
@@ -797,19 +804,19 @@ function createHoldingChart(bars) {
     width: container.clientWidth,
     height: container.clientHeight,
     layout: {
-      background: { type: LightweightCharts.ColorType.Solid, color: '#ffffff' },
+      background: { type: LightweightCharts.ColorType.Solid, color: COLORS.surface },
       textColor: COLORS.muted,
       fontFamily: getComputedStyle(document.body).fontFamily,
       attributionLogo: false
     },
     grid: {
-      vertLines: { color: 'rgba(19, 22, 28, 0.045)' },
-      horzLines: { color: 'rgba(19, 22, 28, 0.07)' }
+      vertLines: { color: 'rgba(172, 204, 237, 0.05)' },
+      horzLines: { color: COLORS.line }
     },
     crosshair: {
       mode: LightweightCharts.CrosshairMode.Normal,
-      vertLine: { color: 'rgba(36, 87, 214, 0.35)', labelBackgroundColor: COLORS.ink },
-      horzLine: { color: 'rgba(36, 87, 214, 0.35)', labelBackgroundColor: COLORS.ink }
+      vertLine: { color: 'rgba(144, 205, 255, 0.45)', labelBackgroundColor: '#245582' },
+      horzLine: { color: 'rgba(144, 205, 255, 0.45)', labelBackgroundColor: '#245582' }
     },
     rightPriceScale: {
       borderColor: COLORS.line,
@@ -836,10 +843,10 @@ function createHoldingChart(bars) {
   });
 
   const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
-    upColor: COLORS.green,
+    upColor: COLORS.fund,
     downColor: COLORS.red,
     borderVisible: false,
-    wickUpColor: COLORS.green,
+    wickUpColor: COLORS.fund,
     wickDownColor: COLORS.red,
     priceLineVisible: false
   });
@@ -863,7 +870,7 @@ function createHoldingChart(bars) {
     bars.map(({ time, volume, open, close }) => ({
       time,
       value: volume,
-      color: close >= open ? 'rgba(36, 87, 214, 0.34)' : 'rgba(194, 73, 77, 0.30)'
+      color: close >= open ? 'rgba(144, 205, 255, 0.36)' : 'rgba(255, 138, 142, 0.34)'
     }))
   );
 
